@@ -25,6 +25,17 @@ database in `RESULTS.md` §3). Date: 2026-10-12.
 
 ## 2. Precision / recall on the labelled samples
 
+**Evidence status of each sample (read this before quoting any number):**
+
+| Sample | Status |
+|---|---|
+| Flask A | Labelled before Phase 2; the Phase 2 rules were designed with these sites in view; one label corrected during the Phase 2 review. **Not** an unbiased final evaluation. |
+| Flask B | Drawn after Phase 2 with a different seed and labelled blind to resolver output. Phase 3 rules were written after B had been scored once for Phase 2, so it is a held-out sample for Phase 2 and only *approximately* held out for Phase 3. |
+| Java P1, P2 | Labels and SHA-256 hashes were frozen **before** any typed-receiver code was written, and the labels were never edited. **They were then used for debugging and tuning:** the first Phase 3 run missed several of their sites, which exposed a real defect (Java same-package visibility used the directory instead of the declared package), and I fixed it. They are therefore **development samples, not unbiased final evaluations.** |
+| Java P3 | Drawn afterwards (different seed, P1/P2 sites excluded) and labelled with no resolver output visible. No resolver *logic* was changed after P3 was first scored (the only later edit was rounding a confidence value to two decimals, which changes no binding; the committed code reproduces the P3 numbers exactly). **P3 is the cleaner held-out sample**, but it is small (16 repository-labelled sites). |
+
+Treat all five as small, single-annotator checks on two repositories; none supports a claim of general precision.
+
 TP = bound to the labelled target. FP = bound but wrong (wrong repository target, or bound although the label is EXTERNAL).
 FN = labelled repository target not produced (unresolved or wrong). Precision = TP/(TP+FP); recall = TP/(TP+FN).
 
@@ -36,23 +47,22 @@ FN = labelled repository target not produced (unresolved or wrong). Precision = 
 | Flask B (held out) | 116 (59) | original | 35 | 10 | 24 | 0.778 | 0.593 |
 | | | Phase 2 | 41 | 0 | 18 | 1.000 | 0.695 |
 | | | **Phase 3** | **47** | **0** | **12** | **1.000** | **0.797** |
-| Java P1 (frozen before implementation) | 40 (10) | original | 9 | 0 | 1 | 1.000 | 0.900 |
+| Java P1 (frozen before implementation; later used for tuning) | 40 (10) | original | 9 | 0 | 1 | 1.000 | 0.900 |
 | | | Phase 2 | 6 | 0 | 4 | 1.000 | 0.600 |
 | | | **Phase 3** | **9** | **0** | **1** | **1.000** | **0.900** |
-| Java P2 (frozen supplement, calls with a same-named repo method) | 19 (17) | original | 16 | 0 | 1 | 1.000 | 0.941 |
+| Java P2 (frozen supplement, same-named repo method; later used for tuning) | 19 (17) | original | 16 | 0 | 1 | 1.000 | 0.941 |
 | | | Phase 2 | 5 | 0 | 12 | 1.000 | 0.294 |
 | | | **Phase 3** | **17** | **0** | **0** | **1.000** | **1.000** |
-| Java P3 (fresh, labelled blind, after tuning on P1/P2) | 18 (16) | original | 15 | 0 | 1 | 1.000 | 0.938 |
+| Java P3 (cleaner held-out; labelled blind, after tuning on P1/P2) | 18 (16) | original | 15 | 0 | 1 | 1.000 | 0.938 |
 | | | Phase 2 | 4 | 0 | 12 | 1.000 | 0.250 |
 | | | **Phase 3** | **14** | **0** | **2** | **1.000** | **0.875** |
 
 How to read this:
 * Samples are small and single-annotator. They show results **on these samples**, not that precision is 1.00 in general; with 47–64 bound
   sites a 95 % lower bound on true precision is roughly 0.94–0.95 (rule of three).
-* P1 and P2 were frozen (labels + SHA-256 in `FROZEN_java_samples.txt`) **before** any typed-receiver code was written. After the first
-  Phase 3 run, the misses on them exposed a real defect (Java same-package visibility used the directory, but a package spans
-  `src/main/java` and `src/test/java`), which I fixed; P1/P2 are therefore no longer an unbiased test. **P3** was drawn afterwards
-  (different seed, P1/P2 excluded) and labelled with no resolver output visible; it is the cleaner Java generalisation check.
+* P1 and P2 were frozen (labels + SHA-256 in `FROZEN_java_samples.txt`) **before** any typed-receiver code was written, and their labels were
+  not edited. They were then **used for debugging and tuning** (the package-visibility defect above), so their Phase 3 numbers (recall 0.90 and 1.00)
+  must not be presented as unbiased results. **P3** (recall 0.875, 14 of 16) is the cleaner Java generalisation check.
 * On PetClinic the original unique-short-name resolver was already precise (its names are mostly unique); Phase 2's drop was pure recall
   loss. Phase 3 recovers it **with evidence** and keeps FP = 0. It does not beat the original on Java recall (equal on P1, higher on P2, lower on P3).
 * Flask labels were not changed in Phase 3 (the single Phase-2-review correction of the `abort` label stands).
