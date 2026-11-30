@@ -102,8 +102,9 @@ def build_graph_for_repository(repo_id: str) -> None:
     record.status = RepositoryStatus.EMBEDDING
     repository_store.update(record)
     store = new_store()
-    store.build(_embedding_items(repo_id, parsed_files))
-    set_store(repo_id, store)
+    items = _embedding_items(repo_id, parsed_files)
+    store.build(items)
+    set_store(repo_id, store, items)
 
     record.status = RepositoryStatus.READY
     repository_store.update(record)

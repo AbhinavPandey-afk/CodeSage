@@ -349,7 +349,7 @@ python -m venv .venv
 ./.venv/Scripts/activate      # Windows; use `source .venv/bin/activate` on macOS/Linux
 pip install -r requirements.txt
 cp .env.example .env          # then fill in GROQ_API_KEY, NEO4J_URI, NEO4J_PASSWORD
-uvicorn app.main:app --reload --reload-exclude "workspace/**" --port 8000
+python -m uvicorn app.main:app --port 8000
 ```
 
 > **Why `--reload-exclude`:** repository analysis clones repos into

@@ -1,0 +1,18 @@
+{
+ "import_statements": 218,
+ "imports_relationships": 218,
+ "distinct_import_nodes": 218,
+ "imports_edges": 218,
+ "cross_file_imports_edges": 0,
+ "unbound_imports": 0,
+ "direct_rel_types": [
+  "CALLS",
+  "CONTAINS",
+  "INHERITS"
+ ],
+ "direct_pairs_by_endpoint_kinds": {
+  "code+code": 45,
+  "code+file": 113
+ },
+ "direct_pairs_linking_an_import_node_of_another_file": 0
+}

@@ -1,0 +1,90 @@
+{
+ "orderings_tested": 61,
+ "distinct_outputs_per_category": {
+  "flow_sizes": 57,
+  "flows": 61,
+  "findings_ordered": 61,
+  "findings_as_set": 61,
+  "dead_code_selected": 61,
+  "proposals_ordered": 1,
+  "architecture_order": 2
+ },
+ "entry_points": 20,
+ "entry_points_whose_flow_size_varied": {
+  "examples.tutorial.flaskr.auth.login": [
+   4,
+   10
+  ],
+  "examples.tutorial.flaskr.auth.register": [
+   4,
+   10
+  ],
+  "examples.tutorial.flaskr.blog.create": [
+   4,
+   10
+  ],
+  "examples.tutorial.flaskr.blog.delete": [
+   5,
+   10
+  ],
+  "examples.tutorial.flaskr.blog.update": [
+   5,
+   11
+  ]
+ },
+ "distinct_flow_size_vectors": 57,
+ "reference_flow_size_vector": [
+  3,
+  1,
+  1,
+  1,
+  1,
+  2,
+  3,
+  1,
+  9,
+  8,
+  9,
+  4,
+  5,
+  4,
+  5,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "flow_size_vector_sha256": "3293cea8a67ff39414cb7175271b1a558ab8f5852275a9f4880e91d7e5394359",
+ "full_flow_output_digest(first run)": "cbabd918fc7a5be7",
+ "digests(first run)": {
+  "flows": "cbabd918fc7a5be7",
+  "findings_ordered": "66385edb9411ec42",
+  "findings_as_set": "d673e29625835760",
+  "dead_code_selected": "282eb93a9e815d69",
+  "proposals_ordered": "a038b4065bb4b519",
+  "architecture_order": "f8c631a938b4d263"
+ },
+ "entry_point_names": [
+  "examples.celery.src.task_app.__init__.create_app.index",
+  "examples.celery.src.task_app.views.add",
+  "examples.celery.src.task_app.views.block",
+  "examples.celery.src.task_app.views.process",
+  "examples.celery.src.task_app.views.result",
+  "examples.javascript.js_example.views.add",
+  "examples.javascript.js_example.views.index",
+  "examples.tutorial.flaskr.__init__.create_app.hello",
+  "examples.tutorial.flaskr.auth.login",
+  "examples.tutorial.flaskr.auth.logout",
+  "examples.tutorial.flaskr.auth.register",
+  "examples.tutorial.flaskr.blog.create",
+  "examples.tutorial.flaskr.blog.delete",
+  "examples.tutorial.flaskr.blog.index",
+  "examples.tutorial.flaskr.blog.update",
+  "tests.test_appctx.test_app_tearing_down_with_handled_exception_by_app_handler.index",
+  "tests.test_appctx.test_app_tearing_down_with_unhandled_exception.index",
+  "tests.test_appctx.test_basic_url_generation.index",
+  "tests.test_appctx.test_context_refcounts.index",
+  "tests.test_appctx.test_robust_teardown.index"
+ ]
+}

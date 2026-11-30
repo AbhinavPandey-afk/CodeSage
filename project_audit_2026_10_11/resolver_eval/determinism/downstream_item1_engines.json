@@ -1,0 +1,150 @@
+{
+ "architecture": {
+  "components": 8,
+  "relationships": 6
+ },
+ "findings": {
+  "total": 41,
+  "severity": {
+   "MEDIUM": 12,
+   "LOW": 29
+  },
+  "confidence_tier_0.7_0.4": {
+   "Medium": 20,
+   "Low": 21
+  },
+  "by_type": {
+   "god_class": 4,
+   "large_function": 16,
+   "excessive_component_coupling": 1,
+   "dead_code_candidate": 20
+  }
+ },
+ "dead_code_candidates": [
+  "docs.conf.github_link has no recorded callers",
+  "docs.conf.setup has no recorded callers",
+  "tests.conftest.purge_module.inner has no recorded callers",
+  "tests.test_appctx.test_robust_teardown.app_signal has no recorded callers",
+  "tests.test_appctx.test_robust_teardown.request_signal has no recorded callers",
+  "tests.test_async.AsyncMethodView.get has no recorded callers",
+  "tests.test_async.AsyncMethodView.post has no recorded callers",
+  "tests.test_async.AsyncView.dispatch_request has no recorded callers",
+  "tests.test_basic.test_build_error_handler.handler has no recorded callers",
+  "tests.test_basic.test_build_error_handler_reraise.handler_raises_build_error has no recorded callers",
+  "tests.test_basic.test_multi_route_class_views.View.index has no recorded callers",
+  "tests.test_basic.test_provide_automatic_options_attr_disable.index has no recorded callers",
+  "tests.test_basic.test_provide_automatic_options_attr_enable.index has no recorded callers",
+  "tests.test_basic.test_run_defaults.run_simple_mock has no recorded callers",
+  "tests.test_basic.test_url_mapping.index has no recorded callers",
+  "tests.test_basic.test_url_mapping.more has no recorded callers",
+  "tests.test_basic.test_url_mapping.options has no recorded callers",
+  "tests.test_basic.test_werkzeug_passthrough_errors.run_simple_mock has no recorded callers",
+  "tests.test_basic.test_werkzeug_routing.bar has no recorded callers",
+  "tests.test_basic.test_werkzeug_routing.index has no recorded callers"
+ ],
+ "non_dead_code_findings": [
+  "excessive_component_coupling|MEDIUM|src / flask is connected to 6 other components",
+  "god_class|MEDIUM|src.flask.app.Flask has 35 methods",
+  "god_class|MEDIUM|src.flask.sansio.app.App has 35 methods",
+  "god_class|MEDIUM|src.flask.sansio.blueprints.Blueprint has 28 methods",
+  "god_class|MEDIUM|src.flask.sansio.scaffold.Scaffold has 28 methods",
+  "large_function|LOW|src.flask.cli.find_app_by_string is 77 lines long",
+  "large_function|LOW|src.flask.cli.load_dotenv is 65 lines long",
+  "large_function|LOW|src.flask.helpers.stream_with_context is 85 lines long",
+  "large_function|LOW|src.flask.sansio.scaffold.Scaffold.add_url_rule is 65 lines long",
+  "large_function|LOW|tests.test_basic.test_extended_flashing is 78 lines long",
+  "large_function|LOW|tests.test_basic.test_response_types is 91 lines long",
+  "large_function|LOW|tests.test_blueprints.test_nested_callback_order is 77 lines long",
+  "large_function|LOW|tests.test_cli.test_find_best_app is 84 lines long",
+  "large_function|LOW|tests.test_json.test_json_key_sorting is 67 lines long",
+  "large_function|MEDIUM|src.flask.app.Flask.make_response is 140 lines long",
+  "large_function|MEDIUM|src.flask.app.Flask.run is 123 lines long",
+  "large_function|MEDIUM|src.flask.app.Flask.url_for is 120 lines long",
+  "large_function|MEDIUM|src.flask.helpers.send_file is 123 lines long",
+  "large_function|MEDIUM|src.flask.sansio.app.App.__init__ is 129 lines long",
+  "large_function|MEDIUM|src.flask.sansio.blueprints.Blueprint.register is 104 lines long",
+  "large_function|MEDIUM|src.flask.sansio.scaffold.Scaffold.__init__ is 140 lines long"
+ ],
+ "optimization": {
+  "proposals": 1,
+  "by_risk": {
+   "HIGH": 1
+  },
+  "representative_symbols": [
+   "src.flask.app.Flask"
+  ]
+ },
+ "flows": {
+  "examples.celery.src.task_app.__init__.create_app.index": 3,
+  "examples.celery.src.task_app.views.add": 1,
+  "examples.celery.src.task_app.views.block": 1,
+  "examples.celery.src.task_app.views.process": 1,
+  "examples.celery.src.task_app.views.result": 1,
+  "examples.javascript.js_example.views.add": 2,
+  "examples.javascript.js_example.views.index": 3,
+  "examples.tutorial.flaskr.__init__.create_app.hello": 1,
+  "examples.tutorial.flaskr.auth.login": 9,
+  "examples.tutorial.flaskr.auth.logout": 8,
+  "examples.tutorial.flaskr.auth.register": 9,
+  "examples.tutorial.flaskr.blog.create": 4,
+  "examples.tutorial.flaskr.blog.delete": 5,
+  "examples.tutorial.flaskr.blog.index": 4,
+  "examples.tutorial.flaskr.blog.update": 5,
+  "tests.test_appctx.test_app_tearing_down_with_handled_exception_by_app_handler.index": 1,
+  "tests.test_appctx.test_app_tearing_down_with_unhandled_exception.index": 1,
+  "tests.test_appctx.test_basic_url_generation.index": 1,
+  "tests.test_appctx.test_context_refcounts.index": 1,
+  "tests.test_appctx.test_robust_teardown.index": 1
+ },
+ "flow_size_distribution": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  8,
+  9,
+  9
+ ],
+ "impact": [
+  {
+   "target": "src.flask.app.Flask.test_client",
+   "direct": 27,
+   "indirect": 0,
+   "apis": 0,
+   "tests": 27,
+   "risk": "HIGH",
+   "score": 6
+  },
+  {
+   "target": "src.flask.app.Flask.test_request_context",
+   "direct": 8,
+   "indirect": 0,
+   "apis": 0,
+   "tests": 8,
+   "risk": "MEDIUM",
+   "score": 3
+  },
+  {
+   "target": "examples.tutorial.flaskr.blog.update",
+   "direct": 0,
+   "indirect": 0,
+   "apis": 0,
+   "tests": 0,
+   "risk": "LOW",
+   "score": 1
+  }
+ ]
+}

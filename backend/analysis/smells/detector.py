@@ -311,6 +311,10 @@ def detect_dead_code_candidates(repo_id: str, model: ArchitectureModel) -> list[
     fixtures, event handlers) that this static analysis can't see, and
     dunder/test_ methods are excluded as known framework-invoked patterns.
     Remaining hits are still only "Inferred", never "Confirmed" dead code.
+
+    At most _DEAD_CODE_LIMIT candidates are reported. WHICH ones is defined, not left to the database: largest first
+    (line count descending -- a big uncalled function is the most useful lead), then qualified name, file path and
+    start line ascending. The ordering is applied before LIMIT.
     """
     with get_driver().session() as session:
         rows = session.run(
@@ -320,7 +324,9 @@ def detect_dead_code_candidates(repo_id: str, model: ArchitectureModel) -> list[
             "AND size(s.decorators) = 0 "
             "AND NOT EXISTS { MATCH ()-[:CALLS]->(s) } "
             "RETURN s.qualified_name AS qname, s.file_path AS file_path, "
-            "s.start_line AS start_line, s.end_line AS end_line "
+            "s.start_line AS start_line, s.end_line AS end_line, "
+            "(s.end_line - s.start_line) AS line_count "
+            "ORDER BY line_count DESC, qname ASC, file_path ASC, start_line ASC "
             "LIMIT $limit",
             repo_id=repo_id, limit=_DEAD_CODE_LIMIT,
         ).data()

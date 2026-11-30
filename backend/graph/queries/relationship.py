@@ -12,7 +12,12 @@ from graph.neo4j.client import get_driver
 RelationshipKind = Literal["DIRECT", "INDIRECT"]
 
 _MAX_PATH_HOPS = 6
-_DIRECT_REL_TYPES = "CALLS|IMPORTS|INHERITS|CONTAINS"
+# IMPORTS is not a direct relationship between two explorer entities: an IMPORTS edge links a file (or the function
+# that contains the statement) to ITS OWN import-statement node, and no import node is ever a File/Class endpoint of
+# a relationship investigation. Graphs ingested before the parsers bound IMPORTS to their own file also hold edges that
+# end on *another* file's import node; keeping IMPORTS out of this list means those legacy edges can never make two
+# unrelated entities look directly related either.
+_DIRECT_REL_TYPES = "CALLS|INHERITS|CONTAINS"
 # IMPORTS is excluded from multi-hop traversal: two files that happen to both
 # import the same module aren't architecturally "related" the way a call or
 # inheritance chain is, and including it drowns out the real connection with
@@ -53,7 +58,7 @@ class RelationshipResult:
     # pair with no verified structural path at all.
     relationship_kind: RelationshipKind | None = None
     # DIRECT is always 1 hop, even when multiple parallel direct edge types
-    # exist between the pair (e.g. both CALLS and IMPORTS) — see
+    # exist between the pair (e.g. both CALLS and CONTAINS) — see
     # _direct_result. INDIRECT is the number of edges in the traced path.
     hop_count: int | None = None
 
@@ -72,7 +77,7 @@ def _step_from_row(row: dict, source: SymbolRef, target: SymbolRef) -> Relations
 
 def _direct_result(source: SymbolRef, target: SymbolRef, direct_rows: list[dict]) -> RelationshipResult:
     """One or more parallel 1-hop edges between the pair (e.g. both CALLS and
-    IMPORTS at once) — still a single DIRECT hop, never rendered as a chain."""
+    CONTAINS at once) — still a single DIRECT hop, never rendered as a chain."""
     steps = [_step_from_row(r, source, target) for r in direct_rows]
     return RelationshipResult(
         source=source, target=target, connected=True, steps=steps,

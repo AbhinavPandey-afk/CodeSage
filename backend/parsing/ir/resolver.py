@@ -41,7 +41,10 @@ Confidence is the rule that produced the binding (not a probability):
   0.85 member of a declared-type receiver      0.80 member of a constructor-inferred receiver
        (each minus 0.05 when the member is inherited from a base class)
   0.75 INHERITS fallback: the only class repo-wide with that name (name-based)
-Other relationship types (CONTAINS, IMPORTS) keep the original exact-qualified-name rule.
+CONTAINS and IMPORTS arrive from the parsers with their target already bound to a symbol of the SAME file (the
+container or the import statement itself) and pass through untouched. They are never matched by name: an earlier
+rule bound each IMPORTS edge to whichever import symbol of that dotted name was indexed last, so about half of all
+IMPORTS edges ended on another file's import node. Any other unbound relationship stays unresolved.
 """
 from __future__ import annotations
 
@@ -459,20 +462,6 @@ class _Index:
         return found
 
 
-def _legacy_resolve(rel: Relationship, by_qualified_name: dict[str, str], by_short_name: dict[str, list[str]]) -> Relationship:
-    """Original name-based rule, kept for relationship types other than CALLS/INHERITS."""
-    exact = by_qualified_name.get(rel.target_name)
-    if exact:
-        return rel.model_copy(update={"target_id": exact, "confidence": 0.95})
-    short_name = rel.target_name.rsplit(".", 1)[-1]
-    candidates = by_short_name.get(short_name, [])
-    if len(candidates) == 1:
-        return rel.model_copy(update={"target_id": candidates[0], "confidence": 0.75})
-    if len(candidates) > 1:
-        return rel.model_copy(update={"confidence": 0.3})
-    return rel.model_copy(update={"confidence": min(rel.confidence, 0.35)})
-
-
 def _apply(rel: Relationship, found: _Found) -> Relationship:
     if found.kind == "def" and found.ident is not None:
         return rel.model_copy(update={"target_id": found.ident, "confidence": found.confidence})
@@ -483,12 +472,8 @@ def _apply(rel: Relationship, found: _Found) -> Relationship:
 
 
 def resolve_relationships(symbols: list[Symbol], relationships: list[Relationship]) -> list[Relationship]:
-    by_qualified_name = {s.qualified_name: s.id for s in symbols}
-    by_short_name: dict[str, list[str]] = {}
-    by_short_class: dict[str, list[str]] = {}
+    by_short_class: dict[str, list[str]] = {}  # only for the INHERITS name-only fallback
     for s in symbols:
-        if s.symbol_type in _RESOLVABLE_TARGETS:
-            by_short_name.setdefault(s.name, []).append(s.id)
         if s.symbol_type == SymbolType.CLASS:
             by_short_class.setdefault(s.name, []).append(s.id)
 
@@ -510,6 +495,6 @@ def resolve_relationships(symbols: list[Symbol], relationships: list[Relationshi
             resolved[i] = rel
         elif rel.relationship_type == RelationshipType.CALLS:
             resolved[i] = _apply(rel, index.resolve_call(rel))
-        else:
-            resolved[i] = _legacy_resolve(rel, by_qualified_name, by_short_name)
+        else:  # no name-based rule exists for other types: leave unresolved rather than guess
+            resolved[i] = rel.model_copy(update={"confidence": min(rel.confidence, CONF_UNRESOLVED_CAP)})
     return [r for r in resolved if r is not None]

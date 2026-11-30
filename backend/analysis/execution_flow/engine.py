@@ -18,6 +18,15 @@ Flask's own source), and those remain traversable. See
 `analysis/execution_flow/models.py`'s module docstring for the full
 terminal_reason contract this produces.
 
+Determinism contract: nothing here may depend on the order in which the database returns rows. When a symbol has
+more resolved callees than the per-hop branch cap, the ones kept are chosen by this total order (see `_edge_order`):
+  1. highest resolver confidence first;
+  2. on equal confidence, callee qualified name ascending (A -> Z, plain string comparison);
+  3. then call-site line ascending (earlier in the caller first);
+  4. finally callee uid ascending, so two distinct symbols with the same qualified name can never tie.
+The adjacency query also carries an ORDER BY (src, dst, source_line) so the rows themselves arrive in a defined order;
+the sort above is what actually guarantees the result, whatever the query returns.
+
 The tree-building and splicing logic (_build_children, _build_proposed_tree)
 is pure -- it takes already-fetched maps, so it is unit-testable without
 Neo4j. Only reconstruct_execution_flow() and detect_entry_points() touch the
@@ -66,7 +75,7 @@ def detect_entry_points(repo_id: str, limit: int = 20) -> list[EntryPoint]:
                 start_line=r["start_line"], route_hint=route_hint,
             )
         )
-    entry_points.sort(key=lambda e: e.qualified_name)
+    entry_points.sort(key=lambda e: (e.qualified_name, e.uid))  # uid breaks ties between same-named symbols
     return entry_points[:limit]
 
 
@@ -75,7 +84,8 @@ def _fetch_call_adjacency(repo_id: str) -> CallAdjacency:
         rows = session.run(
             "MATCH (a:Symbol {repo_id: $repo_id})-[r:CALLS]->(b:Symbol {repo_id: $repo_id}) "
             "RETURN a.uid AS src, b.uid AS dst, r.confidence AS confidence, "
-            "r.source_file AS source_file, r.source_line AS source_line",
+            "r.source_file AS source_file, r.source_line AS source_line "
+            "ORDER BY src, dst, source_line",
             repo_id=repo_id,
         ).data()
     adjacency: CallAdjacency = {}
@@ -177,6 +187,13 @@ def _leaf_terminal_reason(
     return "EXTERNAL_DEPENDENCY" if saw_external else "UNRESOLVED"
 
 
+def _edge_order(edge: tuple[str, float, str | None, int | None], meta: SymbolMeta) -> tuple[float, str, int, str]:
+    """Sort key for one outgoing CALLS edge (callee_uid, confidence, source_file, source_line): confidence descending,
+    then callee qualified name ascending, then call-site line ascending, then callee uid ascending (a total order)."""
+    callee_uid, confidence, _source_file, source_line = edge
+    return (-round(confidence, 6), meta.get(callee_uid, (callee_uid, None))[0], source_line if source_line is not None else 0, callee_uid)
+
+
 def _build_children(
     caller_uid: str, caller_qname: str, depth: int, path_seen: frozenset[str],
     adjacency: CallAdjacency, meta: SymbolMeta,
@@ -201,7 +218,7 @@ def _build_children(
     if budget[0] <= 0:
         return [], "BRANCH_LIMIT", 0
 
-    all_edges = sorted(adjacency.get(caller_uid, []), key=lambda e: e[1], reverse=True)
+    all_edges = sorted(adjacency.get(caller_uid, []), key=lambda e: _edge_order(e, meta))
     if not all_edges:
         return [], _leaf_terminal_reason(caller_uid, meta, languages, unresolved_by_uid, file_imports), 0
 

@@ -43,6 +43,9 @@ def _confidence_label(score: float) -> str:
 
 
 def _top_symbol_uid(repo_id: str, files: list[str]) -> str | None:
+    """The most-connected symbol of the given files: highest CALLS|INHERITS degree; on a tie the smallest qualified
+    name (A -> Z), then the smallest uid -- so the representative symbol (and the impact run, risk and confidence derived
+    from it) never depends on the order the database returns rows."""
     if not files:
         return None
     with get_driver().session() as session:
@@ -51,7 +54,7 @@ def _top_symbol_uid(repo_id: str, files: list[str]) -> str | None:
             "WHERE s.symbol_type IN ['class', 'function', 'method'] AND s.file_path IN $files "
             "OPTIONAL MATCH (s)-[r:CALLS|INHERITS]-() "
             "WITH s, count(r) AS degree "
-            "RETURN s.uid AS uid ORDER BY degree DESC LIMIT 1",
+            "RETURN s.uid AS uid ORDER BY degree DESC, s.qualified_name ASC, s.uid ASC LIMIT 1",
             repo_id=repo_id, files=files,
         ).single()
     return row["uid"] if row else None

@@ -1,0 +1,47 @@
+{
+ "flask": {
+  "import_symbols": 648,
+  "duplicate_import_ids": 0,
+  "raw_IMPORTS_rels": 648,
+  "resolved_IMPORTS_rels": 648,
+  "cross_file_or_unresolved_IMPORTS": 325,
+  "distinct_edges(src,dst,line)": 648,
+  "source_is_file": 596
+ },
+ "petclinic": {
+  "import_symbols": 471,
+  "duplicate_import_ids": 0,
+  "raw_IMPORTS_rels": 471,
+  "resolved_IMPORTS_rels": 471,
+  "cross_file_or_unresolved_IMPORTS": 265,
+  "distinct_edges(src,dst,line)": 471,
+  "source_is_file": 471
+ },
+ "hackathon-starter": {
+  "import_symbols": 218,
+  "duplicate_import_ids": 1,
+  "raw_IMPORTS_rels": 218,
+  "resolved_IMPORTS_rels": 218,
+  "cross_file_or_unresolved_IMPORTS": 119,
+  "distinct_edges(src,dst,line)": 217,
+  "source_is_file": 216
+ },
+ "requests": {
+  "import_symbols": 578,
+  "duplicate_import_ids": 0,
+  "raw_IMPORTS_rels": 578,
+  "resolved_IMPORTS_rels": 578,
+  "cross_file_or_unresolved_IMPORTS": 218,
+  "distinct_edges(src,dst,line)": 578,
+  "source_is_file": 568
+ },
+ "black": {
+  "import_symbols": 1188,
+  "duplicate_import_ids": 0,
+  "raw_IMPORTS_rels": 1188,
+  "resolved_IMPORTS_rels": 1188,
+  "cross_file_or_unresolved_IMPORTS": 584,
+  "distinct_edges(src,dst,line)": 1188,
+  "source_is_file": 1156
+ }
+}

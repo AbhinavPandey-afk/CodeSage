@@ -314,7 +314,9 @@ class PythonParser(LanguageParser):
             dotted: str, node: Node, container_id: str,
             local_name: str | None = None, bound_path: str | None = None,
         ) -> None:
-            sid = f"{rel_path}::import::{dotted}::{node.start_point[0]}"
+            # One unique id per import STATEMENT (two `require('x')` on one line must not merge into one node), and the
+            # IMPORTS relationship below targets exactly this symbol -- it is never matched by name afterwards.
+            sid = dedupe_symbol_id(seen_ids, f"{rel_path}::import::{dotted}::{node.start_point[0]}")
             symbols.append(
                 Symbol(
                     id=sid,
@@ -332,7 +334,7 @@ class PythonParser(LanguageParser):
             relationships.append(
                 Relationship(
                     source_id=container_id,
-                    target_id=None,
+                    target_id=sid,
                     target_name=dotted,
                     relationship_type=RelationshipType.IMPORTS,
                     source_file=rel_path,
